@@ -1,0 +1,77 @@
+import tkinter as tk
+import threading
+import queue
+
+
+class App(tk.Tk):
+    def __init__(self, model_class, title = "Reconnaissance de panneaux"):
+        super().__init__()
+        self.title(title)
+        self.geometry("1100x650")
+        self.minsize(800, 500)
+
+        # Deux files thread-safe pour communiquer avec le thread du modèle
+        self.__requests = queue.Queue()  # UI -> worker : envoi les images à analyser
+        self.__results = queue.Queue()   # worker -> UI : récupere les résultats
+        self.__worker = threading.Thread(target=self._model_loop, args=(model_class,), daemon=True)
+        # Pour le moment le model est unique et charger au démarage de l'APP, si on veut plus tard gérer plusieurs model faudra charger sur demande
+        self.__worker.start()
+
+        self.protocol("WM_DELETE_WINDOW", self._on_close)
+        self.after(50, self._check_results)
+
+
+
+    # Thread du modèle (ne JAMAIS toucher aux widgets ici)
+    def _model_loop(self, model_class):
+        try:
+            model = model_class()  # chargement du modèle, je ne sais pas si ca peut prendre du temp dcp je l'ai mit dans le thread aussi
+        except Exception as e:
+            self.__results.put(("load_error", e))
+            return
+        self.__results.put(("ready", None))
+
+        while True:
+            image = self.__requests.get() # bloquant
+            if image is None:
+                break
+            try:
+                self.__results.put(("ok", model.predict(image)))
+            except Exception as e:
+                self.__results.put(("error", e))
+
+    #  Thread principal de Tkinter
+    def analyze(self, image):
+        self.__requests.put(image.copy())
+
+    def _check_results(self):
+        while True:
+            try:
+                kind, data = self.__results.get_nowait()
+            except queue.Empty:
+                break
+            if kind == "ready":
+                self._on_model_ready()
+            elif kind == "ok":
+                self._on_result(data)
+            elif kind == "error":
+                self._on_error(data)
+            elif kind == "load_error":
+                self._on_load_error(data)
+        self.after(50, self._check_results)
+
+    def _on_model_ready(self):
+        print("Modèle prêt")
+
+    def _on_result(self, result):
+        print("Résultat :", result)
+
+    def _on_error(self, error):
+        print("Erreur pendant l'analyse :", error)
+
+    def _on_load_error(self, error):
+        print("Impossible de charger le modèle :", error)
+
+    def _on_close(self):
+        self.__requests.put(None)  # demande au worker de s'arrêter
+        self.destroy()
