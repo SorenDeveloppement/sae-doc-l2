@@ -3,7 +3,7 @@ import threading
 import queue
 
 from .toolbar import Toolbar
-
+from .image_panel import ImagePanel
 
 class App(ctk.CTk):
     def __init__(self, model_class, title = "Reconnaissance de panneaux"):
@@ -27,8 +27,10 @@ class App(ctk.CTk):
         self.grid_columnconfigure(1, weight=2)
 
         self.toolbar = Toolbar(self, on_open=None, on_analyze=None)
-
         self.toolbar.grid(row=0, column=0, columnspan=2, sticky="ew")
+
+        self.image_panel = ImagePanel(self)
+        self.image_panel.grid(row=1, column=0, sticky="nsew", padx=(10, 5), pady=10)
 
 
 
