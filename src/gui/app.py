@@ -2,6 +2,8 @@ import customtkinter as ctk
 import threading
 import queue
 
+from .toolbar import Toolbar
+
 
 class App(ctk.CTk):
     def __init__(self, model_class, title = "Reconnaissance de panneaux"):
@@ -19,6 +21,14 @@ class App(ctk.CTk):
 
         self.protocol("WM_DELETE_WINDOW", self._on_close)
         self.after(50, self._check_results)
+
+        self.grid_rowconfigure(1, weight=1)
+        self.grid_columnconfigure(0, weight=3)
+        self.grid_columnconfigure(1, weight=2)
+
+        self.toolbar = Toolbar(self, on_open=None, on_analyze=None)
+
+        self.toolbar.grid(row=0, column=0, columnspan=2, sticky="ew")
 
 
 
