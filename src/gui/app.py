@@ -1,9 +1,9 @@
-import tkinter as tk
+import customtkinter as ctk
 import threading
 import queue
 
 
-class App(tk.Tk):
+class App(ctk.CTk):
     def __init__(self, model_class, title = "Reconnaissance de panneaux"):
         super().__init__()
         self.title(title)
