@@ -1,6 +1,7 @@
 import customtkinter as ctk
 import threading
 import queue
+from PIL import Image
 
 from .toolbar import Toolbar
 from .image_panel import ImagePanel
@@ -26,12 +27,28 @@ class App(ctk.CTk):
         self.grid_columnconfigure(0, weight=3)
         self.grid_columnconfigure(1, weight=2)
 
-        self.toolbar = Toolbar(self, on_open=None, on_analyze=None)
+        self.toolbar = Toolbar(self, on_open=self._open_image, on_analyze=self._analyze)
         self.toolbar.grid(row=0, column=0, columnspan=2, sticky="ew")
 
         self.image_panel = ImagePanel(self)
         self.image_panel.grid(row=1, column=0, sticky="nsew", padx=(10, 5), pady=10)
 
+    def _open_image(self):
+        path = ctk.filedialog.askopenfilename(
+            title="Choisir une image",
+            filetypes=[("Images", "*.png *.jpg *.jpeg *.bmp *.ppm"), ("Tous les fichiers", "*.*")],
+        )
+        if not path:
+            return
+
+        try:
+            image = Image.open(path).convert("RGB")
+        except Exception as e:
+            print("Impossible d'ouvrir l'image :", e)
+            return
+
+        self.image_panel.set_image(image)
+        self.toolbar.set_analyze_enabled(True)
 
 
     # Thread du modèle (ne JAMAIS toucher aux widgets ici)
@@ -53,7 +70,11 @@ class App(ctk.CTk):
                 self.__results.put(("error", e))
 
     #  Thread principal de Tkinter
-    def analyze(self, image):
+    def _analyze(self):
+        image = self.image_panel.get_image()
+        if image is None:
+            return
+        self.toolbar.set_analyze_enabled(False)
         self.__requests.put(image.copy())
 
     def _check_results(self):
