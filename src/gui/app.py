@@ -97,6 +97,7 @@ class App(ctk.CTk):
         print("Modèle prêt")
 
     def _on_result(self, result):
+        self.image_panel.set_image(result[0])
         print("Résultat :", result)
 
     def _on_error(self, error):

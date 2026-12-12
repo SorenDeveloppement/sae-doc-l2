@@ -1,1 +1,1 @@
-from model.lemodel import lemodel
+from model.cnn import cnn
