@@ -19,6 +19,7 @@ class App(ctk.CTk):
         self.__worker = threading.Thread(target=self._model_loop, args=(model_class,), daemon=True)
         # Pour le moment le model est unique et charger au démarage de l'APP, si on veut plus tard gérer plusieurs model faudra charger sur demande
         self.__worker.start()
+        self.__model_ready = False
 
         self.protocol("WM_DELETE_WINDOW", self._on_close)
         self.after(50, self._check_results)
@@ -48,7 +49,8 @@ class App(ctk.CTk):
             return
 
         self.image_panel.set_image(image)
-        self.toolbar.set_analyze_enabled(True)
+        if self.__model_ready :
+            self.toolbar.set_analyze_enabled(True)
 
 
     # Thread du modèle (ne JAMAIS toucher aux widgets ici)
@@ -94,7 +96,9 @@ class App(ctk.CTk):
         self.after(50, self._check_results)
 
     def _on_model_ready(self):
-        print("Modèle prêt")
+        self.__model_ready = True
+        if self.image_panel.get_image():
+            self.toolbar.set_analyze_enabled(True)
 
     def _on_result(self, result):
         self.image_panel.set_image(result[0])
