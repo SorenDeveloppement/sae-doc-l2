@@ -5,6 +5,7 @@ from PIL import Image
 
 from .toolbar import Toolbar
 from .image_panel import ImagePanel
+from .result_panel import ResultPanel
 
 class App(ctk.CTk):
     def __init__(self, model_class, title = "Reconnaissance de panneaux"):
@@ -33,6 +34,9 @@ class App(ctk.CTk):
 
         self.image_panel = ImagePanel(self)
         self.image_panel.grid(row=1, column=0, sticky="nsew", padx=(10, 5), pady=10)
+
+        self.result_panel = ResultPanel(self)
+        self.result_panel.grid(row=1, column=1, sticky="nsew", padx=(5, 10), pady=10)
 
     def _open_image(self):
         path = ctk.filedialog.askopenfilename(
@@ -101,8 +105,9 @@ class App(ctk.CTk):
             self.toolbar.set_analyze_enabled(True)
 
     def _on_result(self, result):
-        self.image_panel.set_image(result[0])
-        print("Résultat :", result)
+        image, info = result
+        self.image_panel.set_image(image)
+        self.result_panel.render(info)
 
     def _on_error(self, error):
         print("Erreur pendant l'analyse :", error)
