@@ -55,6 +55,7 @@ class App(ctk.CTk):
         self.image_panel.set_image(image)
         if self.__model_ready :
             self.toolbar.set_analyze_enabled(True)
+        self.result_panel.clear()
 
 
     # Thread du modèle (ne JAMAIS toucher aux widgets ici)
