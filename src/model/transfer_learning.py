@@ -16,6 +16,7 @@ def recadrer(img, boite):
 
 
 class transfer_learning:
+    NEEDS_BOX = True
 
     def __init__(self):
         self.__model = keras.saving.load_model("src\\model\\transfer_learning.keras")
