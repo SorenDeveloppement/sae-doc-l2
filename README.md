@@ -6,9 +6,14 @@ This project is a "SAE" for our "DOC" subject: a traffic sign recognition app (P
 
 ## Installation
 
-py -3.12 -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
+* **Sous Linux** :
+```bash
+chmod +x ./setup.sh && ./setup.sh
+```
+* **Sous Windows** :
+```bat
+.\setup.bat
+```
 
 ## Usage
 
